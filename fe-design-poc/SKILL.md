@@ -1,7 +1,7 @@
 ---
 name: fe-design-poc
 description: Use when the user runs /fe-design-poc or asks for a quick shareable HTML design POC, mockup, or set of UI options/variations for a page or component in the current repo (often with a Jira ticket) to get design answers without Figma
-version: 1.0.0
+version: 1.1.0
 ---
 
 # fe-design-poc
@@ -51,7 +51,10 @@ Once answered, run to completion with no further questions.
    - **States**, if any.
    - **Theme (Light/Dark)**: only if the repo has dark mode in use. Otherwise omit the control and any dark tokens.
 3. **Frame**: the app's real chrome and page, rebuilt from repo CSS with copied hex values and the repo's own copy and class names. Responsive rules inside the frame use `@container app (...)` at the repo's breakpoints, so the width buttons actually reflow it.
-4. **Notes** cards: tradeoffs per option, where each window width came from (file:line or "standard fallback"), and which existing repo components/classes each option reuses, with paths.
+4. **Notes**, in two parts:
+   - **Compare options**: one `.opt` card per option, at most 3 across (stacked under 1000px). Each has a one-line "best for", about 2 pros and 2 cons, and an optional `.opt-ask` for guesses to confirm. The current option's card is highlighted; clicking a card switches the frame to it.
+   - **Details**: full-width `.rows`: what's the same in all options, where each window width came from (file:line or "standard fallback"), and which repo components/classes are reused, with paths.
+   - Don't put every note in one row of equal cards. Five narrow columns of long text are unreadable.
 5. **Footer**: `Sample data. Made with <a href="https://github.com/JustinChan-fd/skills/tree/main/fe-design-poc">fe-design-poc</a> v<version>`. Read the version from this skill's `VERSION` file, which always matches the frontmatter.
 
 Copy stays in the end user's language, in sentence case. Label sample data as sample. No invented features the app doesn't have; if an option needs something new, say so in its tradeoff note.
@@ -73,3 +76,4 @@ Copy stays in the end user's language, in sentence case. Label sample data as sa
 | Dark mode because it's nice | Only when the repo ships it in used code |
 | One design, no alternatives | ≥2 options, named by their difference |
 | Ticket in the report but not on the page | Ticket link in the h1 |
+| All notes as equal cards in one row | Option cards (max 3 across) + full-width detail rows |

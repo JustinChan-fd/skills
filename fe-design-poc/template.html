@@ -45,11 +45,36 @@ button,input,select{font-family:inherit}
 .ctrl .reset{margin-left:auto;align-self:center}
 .framebox{overflow-x:auto;padding:2px 2px 10px}
 .framewrap{width:max-content;min-width:100%;display:flex;justify-content:center}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.card h2{font-size:14px;margin:0 0 8px}
-.card ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;color:#444}
-.card li{display:flex;gap:8px}.card li>i{color:var(--tab-on);margin-top:2px;flex:none}
+/* Notes: one card per option (max 3 across, synced with the options control), then full-width detail rows.
+   Never lay every note out as equal cards in one row: 5+ narrow columns are unreadable. */
+.notes{margin-top:20px;display:grid;gap:12px}
+.notes-h{font-size:15px;margin:8px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.notes-h span{font-size:12.5px;font-weight:400;color:var(--muted)}
+.notes code{font-family:var(--mono);font-size:11.5px;background:#f3f3f3;padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+.notes ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;color:#444}
+.notes li{position:relative;padding-left:20px}
+.notes li::before{position:absolute;left:0;top:0;font-family:bootstrap-icons;color:var(--tab-on);content:"\F26E"}
+.opts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px}
+@media(max-width:1000px){ .opts{grid-template-columns:1fr} }
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.opt:hover{border-color:#b9c7dc}
+.opt.is-on{border-color:var(--tab-on);box-shadow:0 0 0 1px var(--tab-on)}
+.opt header{display:flex;align-items:center;gap:8px}
+.opt h3{margin:0;font-size:14px}
+.opt-on{display:none;margin-left:auto;font-size:11px;font-weight:600;color:#fff;background:var(--tab-on);border-radius:999px;padding:1px 8px}
+.opt.is-on .opt-on{display:inline-block}
+.opt-best{margin:0;font-size:13px;color:#333;font-style:italic}
+.opt .pros li::before{content:"\F4FE";color:var(--ok)}
+.opt .cons li::before{content:"\F2EA";color:var(--bad)}
+.opt-ask{margin:auto 0 0;font-size:12.5px;color:var(--muted);background:#f7f7f9;border-radius:6px;padding:8px 10px}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 24px;padding:14px 16px}
+.row + .row{border-top:1px solid var(--line)}
+.row h3{margin:0;font-size:13.5px;display:flex;align-items:center;gap:8px;align-self:start;padding-top:1px}
+.row h3 i{color:var(--muted)}
+.row ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+@media(max-width:1100px){ .row{grid-template-columns:180px minmax(0,1fr)} .row ul{grid-template-columns:1fr} }
+@media(max-width:760px){ .row{grid-template-columns:1fr} }
 .foot{font-size:12.5px;color:var(--muted);margin:14px 0 0}
 .foot a{color:var(--link)}
 
@@ -91,12 +116,33 @@ button,input,select{font-family:inherit}
     </div>
   </div></div>
 
-  <!-- Notes: what each option trades off, responsive behavior, what matches today's code. -->
-  <div class="notes">
-    <div class="card"><h2>{{Option tradeoffs}}</h2><ul><li><i class="bi bi-check2"></i><span>…</span></li></ul></div>
-    <div class="card"><h2>Window widths</h2><ul><li><i class="bi bi-check2"></i><span>{{Where each width came from}}</span></li></ul></div>
-    <div class="card"><h2>Reuses from {{repo}}</h2><ul><li><i class="bi bi-check2"></i><span>{{Components/classes this maps to, with paths}}</span></li></ul></div>
-  </div>
+  <!-- Notes. 1) One .opt card per option (data-opt-card = the option's data-v); set --n on .opts to the option count (max 3).
+       Each card: a one-line "best for", ~2 pros, ~2 cons, optional .opt-ask for guesses to confirm.
+       2) Shared details as full-width .row lines: same-in-all, window widths, reuses. Keep bullets to one or two lines. -->
+  <section class="notes" aria-label="Notes">
+    <h2 class="notes-h">Compare options <span>Click a card to switch the frame to that option</span></h2>
+    <div class="opts" style="--n:2">
+      <article class="opt" data-opt-card="a" tabindex="0">
+        <header><h3>{{Option A}}</h3><span class="opt-on">Showing</span></header>
+        <p class="opt-best">{{Best for …}}</p>
+        <ul class="pros"><li>{{Pro}}</li></ul>
+        <ul class="cons"><li>{{Con}}</li></ul>
+      </article>
+      <article class="opt" data-opt-card="b" tabindex="0">
+        <header><h3>{{Option B}}</h3><span class="opt-on">Showing</span></header>
+        <p class="opt-best">{{Best for …}}</p>
+        <ul class="pros"><li>{{Pro}}</li></ul>
+        <ul class="cons"><li>{{Con}}</li></ul>
+        <!-- optional: <p class="opt-ask"><i class="bi bi-question-circle"></i> Confirm: …</p> -->
+      </article>
+    </div>
+    <h2 class="notes-h">Details</h2>
+    <div class="rows">
+      <div class="row"><h3><i class="bi bi-shield-check"></i>Same in all options</h3><ul><li>{{What doesn't change}}</li></ul></div>
+      <div class="row"><h3><i class="bi bi-arrows-angle-expand"></i>Window widths</h3><ul><li>{{Where each width came from, file:line}}</li></ul></div>
+      <div class="row"><h3><i class="bi bi-boxes"></i>Reuses from {{repo}}</h3><ul><li>{{Components/classes this maps to, with paths}}</li></ul></div>
+    </div>
+  </section>
   <!-- REQUIRED footer -->
   <p class="foot">Sample data. Made with <a href="https://github.com/JustinChan-fd/skills/tree/main/fe-design-poc" target="_blank" rel="noopener">fe-design-poc</a> v{{VERSION}}.</p>
 </div>
@@ -110,7 +156,8 @@ const S = { opt: 'a' };
 function render() { /* re-render the component from S */ }
 
 function press(g, v) { $$(`[data-g=${g}] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); }
-function setOpt(v) { S.opt = v; frame.dataset.opt = v; press('opt', v); render(); }
+function setOpt(v) { S.opt = v; frame.dataset.opt = v; press('opt', v); $$('[data-opt-card]').forEach(c => c.classList.toggle('is-on', c.dataset.optCard === v)); render(); }
+$$('[data-opt-card]').forEach(c => { const go = () => { setOpt(c.dataset.optCard); frame.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
 function setWin(w) { frame.style.setProperty('--fw', w + 'px'); press('win', w); }
 function setTheme(v) { document.documentElement.dataset.theme = v; press('theme', v); }
 $('#ctrl').addEventListener('click', e => {
